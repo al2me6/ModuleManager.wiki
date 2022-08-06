@@ -32,16 +32,27 @@ A _comment_ is a sequence of characters starting with `//` and extending to the 
 
 ## Syntax
 
-configuration_file ::= { _top_level_\_node | _top_level_\_value | end_of_line | _dangling_\_identifier | _unpaired_\_`}` }  
-configuration ::= { node | value | end_of_line | _dangling_\_identifier }  
-end_of_node ::= `}` | end_of_file  
-node ::= [_node_\_identifier] { end_of_line } `{` configuration end_of_node  
+configuration_file ::= { _top_level_\_node | _top_level_\_value | end_of_line }  
+configuration ::= { node | value | end_of_line }  
+node ::= [_node_\_identifier] { end_of_line } `{` configuration `}`  
 value ::= [_value_\_identifier] `=` string  
 end_of_line ::= [comment] line_terminator  
 
+> **To be honest:** A configuration_file can also contain unpaired right curly brackets. A configuration or configuration_file can also contain identifiers that are neither part of a node nor a value. These are ignored.  Nodes can be terminated by the end of the file instead of `}`.
+>
+> These anomalies can be incorporated into the grammar as follows:
+> 
+> dangling_identifier_sequence ::= _dangling_\_identifier end_of_line { end_of_line } { dangling_identifier_sequence end_of_line { end_of_line } }  
+> configuration_file ::= { _top_level_\_node | _top_level_\_value | end_of_line **| _dangling_\_`}` } [ dangling_identifier_sequence | incomplete_node ]  
+> configuration ::= { node | value | end_of_line }  [ dangling_identifier_sequence ]  
+> node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` configuration `}`  
+> incomplete_node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` incomplete_configuration  
+> incomplete_configuration ::= { node | value | end_of_line } [ dangling_identifier_sequence | incomplete_node ]  
+> value ::= [ [ dangling_identifier_sequence ] _value_\_identifier] `=` string  
+
 ## Semantics
 
-Comments, dangling identifiers, and unpaired right curly brackets have no effect on the meaning of a configuration file.
+Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
