@@ -72,9 +72,13 @@ command ::= `@` | `%` | delete_command | copy_command | `|` | `#` | `*` | `&`
 delete_command ::= `-` | `!`  
 copy_command ::= `+` | `$`  
 
-## Patches
+## Insert node
 
 An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier nor pass specifier.
+
+> **Note:** The class backing insert nodes in ModuleManager is called `InsertPatch`. However an insert node does not [count as a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/InsertPatch.cs#L15) and [is not a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L36).
+
+## Patches
 
 An _edit patch_ is a top-level node whose _node_\_identifier comprises an edit_command followed by a valid tag_sequence.
 
