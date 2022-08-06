@@ -78,7 +78,7 @@ A tag_part is a sequence of identifier characters that does not contain the char
 
 A tag_value is a sequence of identifier characters wherein square brackets are matched:
 
-tag_value ::= { tag_part | `:` | tag_expression `[` tag_expression `]` tag_expression }
+tag_value ::= { tag_part | `:` | tag_value `[` tag_value `]` tag_value }
 
 tag ::= _key_\_tag_part [ `[` tag_value `]` [ _trailer_\_tag_part ] ]  
 tag_sequence ::= _primary_\_tag { `:` {`:`} } _qualifying_\_tag } {`:`}
