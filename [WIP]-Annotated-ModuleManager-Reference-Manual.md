@@ -66,9 +66,19 @@ Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
+## Commands
+
 command ::= `@` | `%` | delete_command | copy_command | `|` | `#` | `*` | `&`  
 delete_command ::= `-` | `!`  
 copy_command ::= `+` | `$`  
+
+## Patches
+
+An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier nor pass specifier.
+
+An _edit patch_ is a top-level node whose _node_\_identifier comprises an edit_command followed by a valid tag_sequence.
+
+## Tag sequences
 
 A tag_part is a sequence of identifier characters that does not contain the characters `[`, `]`, nor `:`.
 
@@ -106,7 +116,3 @@ The following tags are _parameterless_: `:FIRST:`, `:FINAL`.  All other defined 
 A tag_value on a parameterless tag is ignored. A warning is emitted: [`:FIRST`](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L100), [`:FINAL`](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L213).
 
 A tag sequence is valid if any parameterized tag has a nonempty tag_value.
-
-An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier nor pass specifier.
-
-An _edit patch_ is a top-level node whose _node_\_identifier comprises an edit_command followed by a valid tag_sequence.
