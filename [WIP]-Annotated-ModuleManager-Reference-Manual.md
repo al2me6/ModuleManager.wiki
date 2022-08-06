@@ -123,9 +123,15 @@ Extraneous `:` within a tag_sequence are ignored; [a warning is emitted](https:/
 
 If present, the tag_value of the _primary_\_tag of a tag_sequence is the _name specifier_ of that tag_sequence.
 
-The following _key_\_tag_part for _qualifying_\_tags are _defined_: **needs**, **has**, **first**, **before**, **for**, **after**, **last**, **final**.
+A _qualifying_\_tag whose _key_\_tag_part matches any of the following is _defined_:
+
+**needs**, **has**, **first**, **before**, **for**, **after**, **last**, **final**
 
 Any other _qualifying_\_tag  is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
+
+A defined tag is referred to by its _key_\_tag_part.
+
+> **Example:** `NEEDS[RealSolarSystem]` is a **needs** tag.
 
 The following tags are _pass specifiers_: **first**, **before**, **for**, **after**, **last**, **final**.
 
