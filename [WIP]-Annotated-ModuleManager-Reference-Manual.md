@@ -80,9 +80,7 @@ In the presence of ModuleManager, top-level nodes other than insert nodes and pa
 
 An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier, `:HAS` tag, nor pass specifier.
 
-NOTES
-
-> In the absence of unrecogized _qualifying_\_tags, redundant `:NEEDS` tags, and redundant colons, and up to capitalization of **needs**, 
+> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, and redundant colons, 
 > 
 > insert_node_identifier ::= _primary_\_tag [ `:` **needs** `[` tag_value `]` ]
 >
