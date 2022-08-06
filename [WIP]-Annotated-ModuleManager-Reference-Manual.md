@@ -94,7 +94,11 @@ A _patch_ is an edit patch, a delete patch, or a copy patch.
 
 An _edit patch_ is a top-level node whose _node_\_identifier is `@` followed by a valid tag_sequence.
 
+An edit patch whose configuration contains a node with the _node_\_identifier `MM_PATCH_LOOP` is a _loop patch_.
+
 A _delete patch_ is a top-level node whose _node_\_identifier is a delete_command followed by a valid tag_sequence.
+
+The configuration of a delete patch has no effect on the game database.
 
 A _copy patch_ is a top-level node whose _node_\_identifier is a copy_command followed by a valid tag_sequence.
 
