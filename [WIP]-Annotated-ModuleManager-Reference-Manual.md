@@ -2,6 +2,14 @@ In this document, sets of characters are described in the UnicodeSet notation de
 
 All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
 
+Words in bold in the syntax are matched using the case-insensitive comparison of the .NET invariant culture.
+
+> **Example:** `meow:Firﬆ` matches `:` **first**.
+
+> **Ramification:** case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `:Firſt` nor `:Firﬅ` match `:` **first**. See [Section “Casing”](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
+
+
+
 # ConfigNode
 
 A character is a code point which is not in [`[:General_Category=Surrogate:]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AGeneral_Category%3DSurrogate%3A%5D&g=&i=).
@@ -66,21 +74,37 @@ Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
+In the presence of ModuleManager, top-level nodes other than insert nodes and patches have no effect on the game database.
+
+## Insert node
+
+An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier, `:HAS` tag, nor pass specifier.
+
+NOTES
+
+> In the absence of unrecogized _qualifying_\_tags, redundant `:NEEDS` tags, and redundant colons, and up to capitalization of **needs**, 
+> 
+> insert_node_identifier ::= _primary_\_tag [ `:` **needs** `[` tag_value `]` ]
+>
+> where the _primary_\_tag does not start with a command.
+
+> **Discussion:** The class backing insert nodes in ModuleManager is called `InsertPatch`. However an insert node does not [count as a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/InsertPatch.cs#L15) and [is not a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L36).
+
+## Patches
+
+A _patch_ is an edit patch, a delete patch, or a copy patch.
+
+An _edit patch_ is a top-level node whose _node_\_identifier is `@` followed by a valid tag_sequence.
+
+A _delete patch_ is a top-level node whose _node_\_identifier is a delete_command followed by a valid tag_sequence.
+
+A _copy patch_ is a top-level node whose _node_\_identifier is a copy_command followed by a valid tag_sequence.
+
 ## Commands
 
 command ::= `@` | `%` | delete_command | copy_command | `|` | `#` | `*` | `&`  
 delete_command ::= `-` | `!`  
 copy_command ::= `+` | `$`  
-
-## Insert node
-
-An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier nor pass specifier.
-
-> **Note:** The class backing insert nodes in ModuleManager is called `InsertPatch`. However an insert node does not [count as a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/InsertPatch.cs#L15) and [is not a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L36).
-
-## Patches
-
-An _edit patch_ is a top-level node whose _node_\_identifier comprises an edit_command followed by a valid tag_sequence.
 
 ## Tag sequences
 
@@ -99,24 +123,14 @@ Extraneous `:` within a tag_sequence are ignored; [a warning is emitted](https:/
 
 If present, the tag_value of the _primary_\_tag of a tag_sequence is the _name specifier_ of that tag_sequence.
 
-We refer to a _qualifying_\_tag whose _key_\_tag_part is 𝑥 as a `:𝑥` tag.
+The following _key_\_tag_part for _qualifying_\_tags are _defined_: **needs**, **has**, **first**, **before**, **for**, **after**, **last**, **final**.
 
-> **Example:** in the tag_sequence `principia_initial_state:NEEDS[RealSolarSystem]`, `NEEDS[RealSolarSystem]` is a `:NEEDS` tag.
+Any other _qualifying_\_tag  is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
 
-The following tags are _defined_: `:NEEDS`, `:HAS`, `:FIRST`, `:BEFORE`, `:FOR`, `:AFTER`, `:LAST`, `:FINAL`.
+The following tags are _pass specifiers_: **first**, **before**, **for**, **after**, **last**, **final**.
 
-Any _qualifying_\_tag whose _key_\_tag_part is compares equal to that of a defined tag in the case-insensitive comparison of the .NET invariant culture is treated identically to that defined tag.
+The following tags are _parameterless_: **first**, **final**.  All other defined tags are _parameterized_.
 
-> **Example:** in the tag_sequence `meow:Firﬆ`, `Firﬆ` is a `:FIRST` tag.
-
-> **Ramification:** case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `Firſt` in the tag_sequence `meow:Firſt` nor `Firﬅ` in the tag_sequence `meow:Firﬅ` are `:FIRST` tags. See [Section “Casing”](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
-
-Any other _qualifying_\_tag is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
-
-The following tags are _pass specifiers_: `:FIRST`, `:BEFORE`, `:FOR`, `:AFTER`, `:LAST`, `:FINAL`.
-
-The following tags are _parameterless_: `:FIRST:`, `:FINAL`.  All other defined tags are _parameterized_.
-
-A tag_value on a parameterless tag is ignored. A warning is emitted: [`:FIRST`](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L100), [`:FINAL`](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L213).
+A tag_value on a parameterless tag is ignored. A warning is emitted: [**first**](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L100), [**final**](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L213).
 
 A tag sequence is valid if any parameterized tag has a nonempty tag_value.
