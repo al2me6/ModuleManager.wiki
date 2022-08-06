@@ -107,9 +107,9 @@ The following tags are _defined_: `:NEEDS`, `:HAS`, `:FIRST`, `:BEFORE`, `:FOR`,
 
 Any _qualifying_\_tag whose _key_\_tag_part is compares equal to that of a defined tag in the case-insensitive comparison of the .NET invariant culture is treated identically to that defined tag.
 
-> **Example**: in the tag_sequence `meow:Firﬆ`, `Firﬆ` is a `:FIRST` tag.
+> **Example:** in the tag_sequence `meow:Firﬆ`, `Firﬆ` is a `:FIRST` tag.
 
-> **Ramification**: case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `Firſt` in the tag_sequence `meow:Firſt` nor `Firﬅ` in the tag_sequence `meow:Firﬅ` are `:FIRST` tags. See [Section “Casing”](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
+> **Ramification:** case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `Firſt` in the tag_sequence `meow:Firſt` nor `Firﬅ` in the tag_sequence `meow:Firﬅ` are `:FIRST` tags. See [Section “Casing”](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
 
 Any other _qualifying_\_tag is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
 
