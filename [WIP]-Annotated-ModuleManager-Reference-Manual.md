@@ -45,7 +45,8 @@ end_of_line ::= [comment] line_terminator
 >
 > These anomalies can be incorporated into the grammar as follows:
 > 
-> dangling_identifier_sequence ::= _dangling_\_identifier end_of_line { end_of_line } { _dangling_\_identifier end_of_line { end_of_line } }  
+> end_of_line_sequence ::= end_of_line { end_of_line }
+> dangling_identifier_sequence ::= _dangling_\_identifier end_of_line_sequence { _dangling_\_identifier end_of_line_sequence }  
 > configuration_file ::= { _top_level_\_node | end_of_line | _top_level_\_value | _dangling_\_`}` } [ dangling_identifier_sequence | incomplete_node ]  
 > configuration ::= { node | value | end_of_line }  [ dangling_identifier_sequence ]  
 > node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` configuration `}`  
