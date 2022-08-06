@@ -32,18 +32,21 @@ A _comment_ is a sequence of characters starting with `//` and extending to the 
 
 ## Syntax
 
-configuration_file ::= { _top_level_\_node | _top_level_\_value | end_of_line }  
+configuration_file ::= { _top_level_\_node | end_of_line }  
 configuration ::= { node | value | end_of_line }  
 node ::= [_node_\_identifier] { end_of_line } `{` configuration `}`  
 value ::= [_value_\_identifier] `=` string  
 end_of_line ::= [comment] line_terminator  
 
-> **To be honest:** A configuration_file can also contain unpaired right curly brackets. A configuration or configuration_file can also contain identifiers that are neither part of a node nor a value. These are ignored.  Nodes can be terminated by the end of the file instead of `}`.
+
+> **To be honest:** A configuration_file can also contain unpaired right curly brackets and top-level values. A configuration or configuration_file can also contain identifiers that are neither part of a node nor a value.  These are ignored.
+>
+> Nodes can be terminated by the end of the file instead of `}`.  Such nodes behave as if the appropriate `}` were inserted at the end of the file.
 >
 > These anomalies can be incorporated into the grammar as follows:
 > 
 > dangling_identifier_sequence ::= _dangling_\_identifier end_of_line { end_of_line } { dangling_identifier_sequence end_of_line { end_of_line } }  
-> configuration_file ::= { _top_level_\_node | _top_level_\_value | end_of_line **| _dangling_\_`}` } [ dangling_identifier_sequence | incomplete_node ]  
+> configuration_file ::= { _top_level_\_node | end_of_line | _top_level_\_value | _dangling_\_`}` } [ dangling_identifier_sequence | incomplete_node ]  
 > configuration ::= { node | value | end_of_line }  [ dangling_identifier_sequence ]  
 > node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` configuration `}`  
 > incomplete_node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` incomplete_configuration  
