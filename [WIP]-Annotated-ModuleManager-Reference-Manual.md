@@ -74,13 +74,21 @@ A tag_part is a sequence of identifier characters that does not contain the char
 tag ::= _key_\_tag_part [ `[` _value_\_tag_part `]` [ _trailer_\_tag_part ] ]  
 tag_sequence ::= tag { `:` {`:`} _qualifying_\_tag } {`:`}
 
+We refer to a _qualifying_\_tag whose _key_\_tag_part is 𝑥 as a `:𝑥` tag.
+
+> **Example:** in the tag_sequence `principia_initial_state:NEEDS[RealSolarSystem]`, `:NEEDS[RealSolarSystem]` is a `:NEEDS` clause.
+
+The following tags are defined: `:FIRST`, `:NEEDS`, `:HAS`, `:BEFORE`, `:FOR`, `:AFTER`, `:LAST`, `:FINAL`.
+
+Any other _qualifying_\_tag is *unrecognized*. Unrecogized qualifying tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
+
 A tag sequence is valid if [the following conditions are satisfied](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L23-L245):
-1. Any _qualifying_\_tag whose _key_\_tag_part is `NEEDS` has a nonempty _value_\_tag_part.
-1. Any _qualifying_\_tag whose _key_\_tag_part is `HAS` has a nonempty _value_\_tag_part.
-1. Any _qualifying_\_tag whose _key_\_tag_part is `BEFORE` has a nonempty _value_\_tag_part.
-1. Any _qualifying_\_tag whose _key_\_tag_part is `FOR` has a nonempty _value_\_tag_part.
-1. Any _qualifying_\_tag whose _key_\_tag_part is `AFTER` has a nonempty _value_\_tag_part.
-1. Any _qualifying_\_tag whose _key_\_tag_part is `LAST` has a nonempty _value_\_tag_part.
+1. Any `:NEEDS` tag has a nonempty _value_\_tag_part.
+1. Any `:HAS` tag has a nonempty _value_\_tag_part.
+1. Any `:BEFORE` tag has a nonempty _value_\_tag_part.
+1. Any `:FOR` tag has a nonempty _value_\_tag_part.
+1. Any `:AFTER` tag has a nonempty _value_\_tag_part.
+1. Any `:LAST` tag has a nonempty _value_\_tag_part.
 
 Trailing `:` at the end of a tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManagerTests/Tags/TagListParserTest.cs#L167-L169).
 
