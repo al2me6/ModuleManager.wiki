@@ -1,5 +1,7 @@
 In this document, sets of characters are described in the UnicodeSet notation defined in the [“Unicode Sets” section](https://www.unicode.org/reports/tr35/#Unicode_Sets) of Unicode Technical Specification #35, _Unicode Locale Data Markup Language_.
 
+All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
+
 # ConfigNode
 
 A character is a code point which is not in [`[:General_Category=Surrogate:]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AGeneral_Category%3DSurrogate%3A%5D&g=&i=).
@@ -64,15 +66,9 @@ Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
-command ::= edit_command | replace_command | delete_command | copy_command | rename_command | paste_command | special_command | create_command  
-edit_command ::= `@`  
-replace_command ::= `%`  
+command ::= `@` | `%` | delete_command | copy_command | `|` | `#` | `*` | `&`  
 delete_command ::= `-` | `!`  
 copy_command ::= `+` | `$`  
-rename_command ::= `|`  
-paste_command ::= `#`  
-special_command ::= `*`  
-create_command ::= `&`  
 
 A tag_part is a sequence of identifier characters that does not contain the characters `[`, `]`, nor `:`.
 
@@ -93,7 +89,13 @@ We refer to a _qualifying_\_tag whose _key_\_tag_part is 𝑥 as a `:𝑥` tag.
 
 > **Example:** in the tag_sequence `principia_initial_state:NEEDS[RealSolarSystem]`, `NEEDS[RealSolarSystem]` is a `:NEEDS` tag.
 
-The following tags are defined: `:NEEDS`, `:HAS`, `:FIRST`, `:BEFORE`, `:FOR`, `:AFTER`, `:LAST`, `:FINAL`.
+The following tags are _defined_: `:NEEDS`, `:HAS`, `:FIRST`, `:BEFORE`, `:FOR`, `:AFTER`, `:LAST`, `:FINAL`.
+
+Any _qualifying_\_tag whose _key_\_tag_part is compares equal to that of a defined tag in the case-insensitive comparison of the .NET invariant culture is treated identically to that defined tag.
+
+> **Example**: `Firﬆ` is a `:FIRST` tag.
+
+> **Ramification**: case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `Firſt` nor `Firﬅ` are `:FIRST` tags.
 
 Any other _qualifying_\_tag is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
 
