@@ -90,7 +90,7 @@ Otherwise, the node is a _patch_.
 
 ## Insert nodes
 
-An insert_node is ill-formed if its tag_sequence contains a name specifier a **has** tag, or a pass specifier.
+An insert_node is ill-formed if its tag_sequence contains a name specifier, a **has** tag, or a pass specifier.
 
 Any _trailer_\_tag_parts in the tags of the tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
 
