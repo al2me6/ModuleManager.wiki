@@ -4,6 +4,8 @@ All references to _The Unicode Standard_ are to version TODO(egg): figure out wh
 
 In this document, sets of characters are described in the UnicodeSet notation defined in the [“Unicode Sets” section](https://www.unicode.org/reports/tr35/#Unicode_Sets) of Unicode Technical Specification #35, _Unicode Locale Data Markup Language_.
 
+Regular expressions are .NET regular expressions.
+
 A character is a code point which is not in [`[:General_Category=Surrogate:]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AGeneral_Category%3DSurrogate%3A%5D&g=&i=).
 
 > **Note:** this is distinct from a C# `char`, which is a UTF-16 code unit.
@@ -191,17 +193,21 @@ A _copy patch_ is a patch whose command is a copy_command.
 
 value_instruction ::= insert_instruction | replace_instruction | edit_instruction | copy_instruction | delete_instruction | rename_instruction | create_instruction | special_instruction
 
-insert_instruction  ::= 
+insert_instruction  ::= restricted_wildcard [`,` index ]
 
-replace_instruction ::= `%` instruction_identifier 
+replace_instruction ::= `%` restricted_identifier
 
-edit_instruction ::= `@` identifier_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+edit_instruction ::= `@` restricted_wildcard [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
 
-copy_instruction ::= copy_command identifier_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+copy_instruction ::= copy_command restricted_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
 
-delete_instruction ::= delete_command identifier_wildcard  [`,` index ] 
+delete_instruction ::= delete_command restricted_wildcard  [`,` index ] 
 
-rename_instruction ::= `|` rename_identifier
+rename_instruction ::= `|` restricted_wildcard
+
+A restricted_wildcard is defined by the regular expression `[\w\&\-\.\?\*\#+/^!\(\) ]+(,[^*\d][\w\&\-\.\?\*\(\) ]*)*`.
+
+A restricted_identifier is a restricted_wildcard which does not contain the characters `*` or `?`.
 
 special_instruction ::= `*` 
 
