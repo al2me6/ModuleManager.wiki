@@ -1,8 +1,16 @@
 This is the Annotated ModuleManager Reference Manual for ModuleManager 4.2.2 — The Heatwave Edition.
 
+All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
+
 In this document, sets of characters are described in the UnicodeSet notation defined in the [“Unicode Sets” section](https://www.unicode.org/reports/tr35/#Unicode_Sets) of Unicode Technical Specification #35, _Unicode Locale Data Markup Language_.
 
-All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
+A character is a code point which is not in [`[:General_Category=Surrogate:]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AGeneral_Category%3DSurrogate%3A%5D&g=&i=).
+
+> **Note:** this is distinct from a C# `char`, which is a UTF-16 code unit.
+
+> **Ramification:** Under this definition, a [noncharacter code point](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3ANoncharacter_code_Point%3A%5D&g=&i=) is a character.
+
+> **To be honest:** KSP can read configuration files with unpaired surrogates, and `ConfigNode` objects can be directly constructed with unpaired surrogates. However, KSP saves configuration files in UTF-8, so such configurations cannot be saved.
 
 Words in bold in the syntax are matched using the case-insensitive comparison of the .NET invariant culture.
 
@@ -21,14 +29,6 @@ A _ConfigNode_ consists of an identifying sequence of characters, a sequence of 
 A _ConfigNode value_ is an association of a sequence of characters to another.
 
 # ConfigNode
-
-A character is a code point which is not in [`[:General_Category=Surrogate:]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AGeneral_Category%3DSurrogate%3A%5D&g=&i=).
-
-> **Note:** this is distinct from a C# `char`, which is a UTF-16 code unit.
-
-> **Ramification:** Under this definition, a [noncharacter code point](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3ANoncharacter_code_Point%3A%5D&g=&i=) is a character.
-
-> **To be honest:** KSP can read configuration files with unpaired surrogates, and `ConfigNode` objects can be directly constructed with unpaired surrogates. However, KSP saves configuration files in UTF-8, so such configurations cannot be saved.
 
 The game database is constructed from the texts of one or more configuration_files.
 
