@@ -78,9 +78,13 @@ In the presence of ModuleManager, top-level nodes other than insert nodes and pa
 
 ## Insert node
 
-An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier, `:HAS` tag, nor pass specifier.
+An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier, **has** tag, nor pass specifier.
 
-> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, and redundant colons, 
+Any _trailer_\_tag_parts in the tags of the tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
+
+If there is more than one **needs** tag in the tag_sequence, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L62).
+
+> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, redundant colons, and _trailer_\_tag_parts,
 > 
 > insert_node_identifier ::= _primary_\_tag [ `:` **needs** `[` tag_value `]` ]
 >
@@ -101,6 +105,18 @@ A _delete patch_ is a top-level node whose _node_\_identifier is a delete_comman
 The configuration of a delete patch has no effect on the game database.
 
 A _copy patch_ is a top-level node whose _node_\_identifier is a copy_command followed by a valid tag_sequence.
+
+In the tag_sequence of the _node_\_identifier of a patch, any _trailer_\_tag_parts in the tags of the  are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
+
+In the tag_sequence of the _node_\_identifier of a patch, if there is more than one pass specifier, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
+
+In the tag_sequence of the _node_\_identifier of a patch, if there is more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L62).
+
+> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, redundant colons, redundant square brackets, redundant pass specifiers, and _trailer_\_tag_parts, and up to the order of the **has** tag, **needs** tag, and pass specifier,
+> 
+> patch_node_identifier ::= patch_command _primary_\_tag [ `[` tag_value `]` ] [ `:` **has** `[` tag_value `]` ] [ `:` pass_specifier ] [ `:` **needs** `[` tag_value `]` ]  
+> pass_specifier ::= **first** | **before** `[` tag_value `]` | **for** `[` tag_value `]` | **after** `[` tag_value `]` | **last** `[` tag_value `]` | **final**  
+> patch_command ::= `@` | `-` | `!` | `+` | `$`
 
 ## Commands
 
