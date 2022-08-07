@@ -10,7 +10,15 @@ Words in bold in the syntax are matched using the case-insensitive comparison of
 
 > **Ramification:** case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `:Firſt` nor `:Firﬅ` match `:` **first**. See the [“Casing” section](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
 
+# Game database
 
+The game database is a tree whose nodes are _directories_ and whose leaves are _files_.
+
+A file consists of a sequence of ConfigNodes.
+
+A _ConfigNode_ consists of an identifying sequence of characters, a sequence of ConfigNode value, and a sequence of ConfigNodes.
+
+A _ConfigNode value_ is an association of a sequence of characters to another.
 
 # ConfigNode
 
@@ -22,7 +30,7 @@ A character is a code point which is not in [`[:General_Category=Surrogate:]`](h
 
 > **To be honest:** KSP can read configuration files with unpaired surrogates, and `ConfigNode` objects can be directly constructed with unpaired surrogates. However, KSP saves configuration files in UTF-8, so such configurations cannot be saved.
 
-The game database consists of the texts of one or more configuration_files.
+The game database is constructed from the texts of one or more configuration_files.
 
 The text of a configuration_file is a sequence of separate lexical elements. Each lexical element is formed from a sequence of characters, and is either a line_terminator, a delimiter, an identifier, a string, or a comment.
 
@@ -73,6 +81,46 @@ end_of_line ::= [comment] line_terminator
 ## Semantics
 
 Comments have no effect on the meaning of a configuration file.
+
+In the absence of ModuleManager, directories and files of the game database mirror the physical directories and configuration_files.
+
+The sequence of ConfigNodes of a file is constructed from the top-level nodes in the configuration_file in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding top-level node.
+
+The sequence of ConfigNodes of a ConfigNode is constructed from the sequence of nodes in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding node.
+
+The sequence of ConfigNode values of a ConfigNode is constructed from the sequence of values in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode value being the association of its _value_\_identifier to its string.
+
+> **Note:** While the ordering of nodes and the ordering of values has an effect on the game database, the ordering of nodes and values with respect to each has no effect on the game database.
+
+> **Example:** The following configuration_files are equivalent.
+> <table>
+> <tr>
+> <td>
+>
+> ```
+> N {
+>   N1 {}
+>   v1 = x
+>   v2 = y
+>   N2 {}
+> }
+> ```
+>
+> </td>
+> <td>
+>
+> ```
+> N {
+>   v1 = x
+>   v2 = y
+>   N1 {}
+>   N2 {}
+> }
+> ```
+>
+> </td>
+> </tr>
+> </table>
 
 # ModuleManager
 
