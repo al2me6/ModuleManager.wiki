@@ -230,9 +230,9 @@ value_determinative ::= `#` | `~`
 
 > **To be honest:** A constraint can also be a sequence of characters that does not start with a determinative, in which case it is unsatisfied.
 
-> **Ramification:** Since causes any enclosing constraint to be unsatisfied, the behaviour on the game database is the same as if the node were ill-formed, except that no error nor warning is emitted.
+> **Ramification:** Since this causes any enclosing constraint to be unsatisfied, the behaviour on the game database is the same as if the node were ill-formed, except that no error nor warning is emitted.
 
-> **To be honest:** value_constraint can have a `:HAS`.  TODO(egg): What does it even do? why?
+> **To be honest:** A value_constraint can have a `:HAS` clause; it then represents the conjunction of itself and the constraint_expression in that `:HAS` clause.
 
 ### Name specifications
 
