@@ -84,8 +84,7 @@ insert_node_identifier ::= primary_tag { `:` needs_tag }
 patch_identifier ::= command primary_tag [ `[` name_specification `]` ] { `:` qualifying_tag }  
 qualifying_tag  ::= pass_specifier | needs_tag | has_tag  
 needs_tag ::= **needs** `[` needs_expression `]`  
-conjunction_operator ::= `,` | `&`  
-has_tag ::= **has** `[` constraint `]`  
+has_tag ::= **has** `[` constraint_expression `]`  
 pass_specifier ::= universal_pass_specifier | mod_pass_specifier `[` _mod_\_tag_value `]`  
 universal_pass_specifier ::= **first** | **final**  
 mod_pass_specifier ::= **before** | **for** | **after** | **last** 
@@ -138,11 +137,28 @@ The configuration of a delete patch has no effect on the game database.
 
 A _copy patch_ is a patch whose command is a copy_command.
 
+### Expressions
+
+conjunction_operator ::= `,` | `&`  
+
 ## Needs
 
-needs_expression ::= needs_disjunction { conjunction_operator needs_disjunction }  
-needs_disjunction ::= needs_literal { `|` needs_literal }  
+needs_expression ::= needs_clause { conjunction_operator needs_clause }  
+needs_clause ::= needs_literal { `|` needs_literal }  
 needs_literal ::= [ `!` ] needs_atom  
+
+## Constraints
+
+constraint_expression ::= constraint { conjunction_operator constraint }  
+constraint ::= node_constraint | value_constraint  
+node_constraint ::= node_determinative [ `[` name_constraint `]` ] [ `:HAS[` constraint_expression `]` ]  
+value_constraint ::= value_determinative `[` value_constraint `]`  
+node_determinative ::= `@` | `!`  
+value_determinative ::= `#` | `~`  
+
+> **To be honest:** A constraint can also be a sequence of characters that does not start with a determinative, in which case it is unsatisfied.
+
+> **To be honest:** value_constraint can have a `:HAS`.  TODO(egg): What does it even do? why?
 
 ## Name specifications
 
