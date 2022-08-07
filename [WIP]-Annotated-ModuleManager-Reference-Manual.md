@@ -137,17 +137,17 @@ The configuration of a delete patch has no effect on the game database.
 
 A _copy patch_ is a patch whose command is a copy_command.
 
-### Expressions
+## Expressions
 
 conjunction_operator ::= `,` | `&`  
 
-## Needs
+### Needs
 
 needs_expression ::= needs_clause { conjunction_operator needs_clause }  
 needs_clause ::= needs_literal { `|` needs_literal }  
 needs_literal ::= [ `!` ] needs_atom  
 
-## Constraints
+### Constraints
 
 constraint_expression ::= constraint { conjunction_operator constraint }  
 constraint ::= node_constraint | value_constraint  
@@ -164,7 +164,7 @@ value_determinative ::= `#` | `~`
 
 > **To be honest:** value_constraint can have a `:HAS`.  TODO(egg): What does it even do? why?
 
-## Name specifications
+### Name specifications
 
 name_specification ::= name_alternative { name_alternative_separator name_alternative }  
 name_alternative_separator ::= `,` | `|`  
