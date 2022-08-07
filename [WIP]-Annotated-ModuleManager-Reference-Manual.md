@@ -78,49 +78,60 @@ In the presence of ModuleManager, a node can be _ill-formed_.
 
 An ill-formed node has no effect on the game database, and causes ModuleManager to emit an error message.
 
-A top-level node is ill-formed unless its _node_\_identifier has the following form:
+A top-level node is ill-formed unless its _node_\_identifier is either an insert_node_identifier or a patch_identifier:
 
-[ command ] tag_sequence
+insert_node_identifier ::= primary_tag { `:` needs_tag }  
+patch_identifier ::= command primary_tag [ `[` name_specification `]` ] { `:` qualifying_tag }  
+name_specification ::= name_alternative { name_alternative_separator name_alternative }  
+name_alternative_separator ::= ',' | '|'  
+qualifying_tag  ::= pass_specifier | needs_tag | has_tag  
+needs_tag ::= **needs** `[` _mod_\_tag_value `]`  
+has_tag ::= **has** `[` condition `]`  
+pass_specifier ::= universal_pass_specifier | mod_pass_specifier `[` _mod_\_tag_value `]`  
+universal_pass_specifier ::= **first** | **final**  
+mod_pass_specifier ::= **before** | **for** | **after** | **last** 
 
-where the tag sequence must be valid.
+The primary_tag of an insert_node_identifier cannot begin with a command.
 
-If there is no initial command, the tag_sequence cannot begin with a command; the node is an _insert node_.
-
-Otherwise, the node is a _patch_.
+> **To be honest:** ModuleManager allows for redundant colons, tag trailers, unrecognized tags, and tag values on universal pass specifiers.
+> These have no effect on the game database; a warning is emitted if they are present.
+>
+> This can be incorporated into the grammar as follows:
+>
+> insert_node_identifier ::= primary_tag { `:` { `:` } needs_tag [ trailer ] | unrecognized_tag }  { `:` }  
+> patch_identifier ::= command primary_tag [ `[` name_specification `]` ] { `:` qualifying_tag }  { `:` }  
+> qualifying_tag  ::= pass_specifier | needs_tag [ trailer ] | has_tag  [ trailer ]  
+> pass_specifier ::= universal_pass_specifier [ [ _unused_\_tag_value ] [ trailer ] ] | mod_pass_specifier `[` _mod_\_tag_value `]`  [ trailer ]  
 
 ## Insert nodes
 
-An insert_node is ill-formed if its tag_sequence contains a name specifier, a **has** tag, or a pass specifier.
+A top-level node is an _insert node_ if its _node_\_identifier is an insert_node_identifier.
 
-Any _trailer_\_tag_parts in the tags of the tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
-
-If there is more than one **needs** tag in the tag_sequence, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L62).
-
-> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, redundant colons, and _trailer_\_tag_parts,
-> 
-> insert_node_identifier ::= _primary_\_tag [ `:` **needs** `[` tag_value `]` ]
->
-> where the _primary_\_tag does not start with a command.
+If the insert_node_identifier of an insert node contains more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
 
 > **Discussion:** The class backing insert nodes in ModuleManager is called `InsertPatch`. However an insert node does not [count as a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/InsertPatch.cs#L15) and [is not a patch](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L36).
 
 ## Patches
 
-A patch is ill-formed unless its command is `@`, a delete_command, or a copy_command.
+A top-level node is a _patch_ if its _node_\_identifier is a patch_identifier.  The command at the start of that that patch_identifier is the command of the patch.
 
-An _edit patch_ is a top-level node whose _node_\_identifier is `@` followed by a valid tag_sequence.
+If the patch_identifier of a patch contains more than one pass specifier, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
+
+If the patch_identifier of a patch contains more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
+
+If the patch_identifier of a patch contains more than one **has** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L84).
+
+A patch is ill-formed unless it is an edit patch, a delete patch, or a copy patch.
+
+An _edit patch_ is a patch whose command is `@`.
 
 An edit patch whose configuration contains a node with the _node_\_identifier `MM_PATCH_LOOP` is a _loop patch_.
 
-A _delete patch_ is a top-level node whose _node_\_identifier is a delete_command followed by a valid tag_sequence.
+A _delete patch_ is a patch whose command is a delete_command.
 
 The configuration of a delete patch has no effect on the game database.
 
-A _copy patch_ is a top-level node whose _node_\_identifier is a copy_command followed by a valid tag_sequence.
-
-In the tag_sequence of the _node_\_identifier of a patch, any _trailer_\_tag_parts in the tags of the  are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
-
-In the tag_sequence of the _node_\_identifier of a patch, if there is more than one pass specifier, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
+A _copy patch_ is a patch whose command is a copy_command.
 
 In the tag_sequence of the _node_\_identifier of a patch, if there is more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L62).
 
