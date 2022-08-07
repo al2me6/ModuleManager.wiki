@@ -187,6 +187,26 @@ The configuration of a delete patch has no effect on the game database.
 
 A _copy patch_ is a patch whose command is a copy_command.
 
+## Instructions
+
+value_instruction ::= insert_instruction | replace_instruction | edit_instruction | copy_instruction | delete_instruction | rename_instruction | create_instruction | special_instruction
+
+insert_instruction  ::= 
+
+replace_instruction ::= `%` instruction_identifier 
+
+edit_instruction ::= `@` identifier_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+
+copy_instruction ::= copy_command identifier_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+
+delete_instruction ::= delete_command identifier_wildcard  [`,` index ] 
+
+rename_instruction ::= `|` rename_identifier
+
+special_instruction ::= `*` 
+
+node_instruction ::= 
+
 ## Expressions
 
 conjunction_operator ::= `,` | `&`  
@@ -201,8 +221,8 @@ needs_literal ::= [ `!` ] needs_atom
 
 constraint_expression ::= constraint { conjunction_operator constraint }  
 constraint ::= node_constraint | value_constraint  
-node_constraint ::= node_determinative [ `[` name_constraint `]` ] [ `:HAS[` constraint_expression `]` ]  
-value_constraint ::= value_determinative `[` value_constraint `]`  
+node_constraint ::= node_determinative identifier_constraint [ `[` name_constraint `]` ] [ `:HAS[` constraint_expression `]` ]  
+value_constraint ::= value_determinative identifier_constraint `[` value_constraint `]`  
 node_determinative ::= `@` | `!`  
 value_determinative ::= `#` | `~`  
 
