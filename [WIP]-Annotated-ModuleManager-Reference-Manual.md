@@ -133,7 +133,7 @@ Any other _qualifying_\_tag  is *unrecognized*. Unrecogized _qualifying_\_tags a
 
 A defined tag is referred to by its _key_\_tag_part.
 
-> **Example:** `NEEDS[RealSolarSystem]` is a **needs** tag.
+> **Example:** in the tag_sequence `principia_initial_state:NEEDS[RealSolarSystem]`, the _qualifying_\_tag `NEEDS[RealSolarSystem]` is a **needs** tag.
 
 The following tags are _pass specifiers_: **first**, **before**, **for**, **after**, **last**, **final**.
 
