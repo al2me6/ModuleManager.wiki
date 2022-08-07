@@ -1,3 +1,5 @@
+This is the Annotated ModuleManager Reference Manual for ModuleManager 4.2.2 — The Heatwave Edition.
+
 In this document, sets of characters are described in the UnicodeSet notation defined in the [“Unicode Sets” section](https://www.unicode.org/reports/tr35/#Unicode_Sets) of Unicode Technical Specification #35, _Unicode Locale Data Markup Language_.
 
 All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
