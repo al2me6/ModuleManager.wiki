@@ -74,11 +74,23 @@ Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
-In the presence of ModuleManager, top-level nodes other than insert nodes and patches have no effect on the game database.
+In the presence of ModuleManager, a node can be _ill-formed_.
 
-## Insert node
+An ill-formed node has no effect on the game database, and causes ModuleManager to emit an error message.
 
-An _insert node_ is a top-level node whose _node_\_identifier does not start with a command, and forms a valid tag_sequence with no name specifier, **has** tag, nor pass specifier.
+A top-level node is ill-formed unless its _node_\_identifier has the following form:
+
+[ command ] tag_sequence
+
+where the tag sequence must be valid.
+
+If there is no initial command, the tag_sequence cannot begin with a command; the node is an _insert node_.
+
+Otherwise, the node is a _patch_.
+
+## Insert nodes
+
+An insert_node is ill-formed if its tag_sequence contains a name specifier a **has** tag, or a pass specifier.
 
 Any _trailer_\_tag_parts in the tags of the tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L46-L56).
 
@@ -94,7 +106,7 @@ If there is more than one **needs** tag in the tag_sequence, only the first one 
 
 ## Patches
 
-A _patch_ is an edit patch, a delete patch, or a copy patch.
+A patch is ill-formed unless its command is `@`, a delete_command, or a copy_command.
 
 An _edit patch_ is a top-level node whose _node_\_identifier is `@` followed by a valid tag_sequence.
 
