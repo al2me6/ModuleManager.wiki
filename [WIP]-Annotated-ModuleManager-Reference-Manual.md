@@ -4,7 +4,7 @@ All references to _The Unicode Standard_ are to version TODO(egg): figure out wh
 
 Words in bold in the syntax are matched using the case-insensitive comparison of the .NET invariant culture.
 
-> **Example:** `meow:Firﬆ` matches `:` **first**.
+> **Example:** `:Firﬆ` matches `:` **first**.
 
 > **Ramification:** case-insensitive comparison according to .NET’s invariant culture is not equivalent to caseless matching as defined in definition D144 of _The Unicode Standard_: Neither `:Firſt` nor `:Firﬅ` match `:` **first**. See [Section “Casing”](https://docs.microsoft.com/en-us/dotnet/api/system.string?view=net-6.0#casing) in the .NET documentation for the String class.
 
