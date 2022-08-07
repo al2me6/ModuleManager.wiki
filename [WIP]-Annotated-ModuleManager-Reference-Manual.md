@@ -74,19 +74,18 @@ Comments have no effect on the meaning of a configuration file.
 
 # ModuleManager
 
-In the presence of ModuleManager, a node can be _ill-formed_.
+In the presence of ModuleManager, a node or a value can be _ill-formed_.
 
-An ill-formed node has no effect on the game database, and causes ModuleManager to emit an error message.
+An ill-formed node or value has no effect on the game database, and causes ModuleManager to emit an error message.
 
 A top-level node is ill-formed unless its _node_\_identifier is either an insert_node_identifier or a patch_identifier:
 
 insert_node_identifier ::= primary_tag { `:` needs_tag }  
 patch_identifier ::= command primary_tag [ `[` name_specification `]` ] { `:` qualifying_tag }  
-name_specification ::= name_alternative { name_alternative_separator name_alternative }  
-name_alternative_separator ::= ',' | '|'  
 qualifying_tag  ::= pass_specifier | needs_tag | has_tag  
-needs_tag ::= **needs** `[` _mod_\_tag_value `]`  
-has_tag ::= **has** `[` condition `]`  
+needs_tag ::= **needs** `[` needs_expression `]`  
+conjunction_operator ::= `,` | `&`  
+has_tag ::= **has** `[` constraint `]`  
 pass_specifier ::= universal_pass_specifier | mod_pass_specifier `[` _mod_\_tag_value `]`  
 universal_pass_specifier ::= **first** | **final**  
 mod_pass_specifier ::= **before** | **for** | **after** | **last** 
@@ -115,69 +114,43 @@ If the insert_node_identifier of an insert node contains more than one **needs**
 
 A top-level node is a _patch_ if its _node_\_identifier is a patch_identifier.  The command at the start of that that patch_identifier is the command of the patch.
 
+A patch is ill-formed unless it is an edit patch, a delete patch, or a copy patch.
+
 If the patch_identifier of a patch contains more than one pass specifier, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
 
 If the patch_identifier of a patch contains more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L111-L224).
 
 If the patch_identifier of a patch contains more than one **has** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L84).
 
-A patch is ill-formed unless it is an edit patch, a delete patch, or a copy patch.
+### Edit patches
 
 An _edit patch_ is a patch whose command is `@`.
 
 An edit patch whose configuration contains a node with the _node_\_identifier `MM_PATCH_LOOP` is a _loop patch_.
 
+### Delete patches
+
 A _delete patch_ is a patch whose command is a delete_command.
 
 The configuration of a delete patch has no effect on the game database.
 
+### Copy patches
+
 A _copy patch_ is a patch whose command is a copy_command.
 
-In the tag_sequence of the _node_\_identifier of a patch, if there is more than one **needs** tag, only the first one is taken into account; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L62).
+## Needs
 
-> **Note:** In the absence of unrecogized _qualifying_\_tags, redundant **needs** tags, redundant colons, redundant square brackets, redundant pass specifiers, and _trailer_\_tag_parts, and up to the order of the **has** tag, **needs** tag, and pass specifier,
-> 
-> patch_node_identifier ::= patch_command _primary_\_tag [ `[` tag_value `]` ] [ `:` **has** `[` tag_value `]` ] [ `:` pass_specifier ] [ `:` **needs** `[` tag_value `]` ]  
-> pass_specifier ::= **first** | **before** `[` tag_value `]` | **for** `[` tag_value `]` | **after** `[` tag_value `]` | **last** `[` tag_value `]` | **final**  
-> patch_command ::= `@` | `-` | `!` | `+` | `$`
+needs_expression ::= needs_disjunction { conjunction_operator needs_disjunction }  
+needs_disjunction ::= needs_literal { `|` needs_literal }  
+needs_literal ::= [ `!` ] needs_atom  
+
+## Name specifications
+
+name_specification ::= name_alternative { name_alternative_separator name_alternative }  
+name_alternative_separator ::= `,` | `|`  
 
 ## Commands
 
 command ::= `@` | `%` | delete_command | copy_command | `|` | `#` | `*` | `&`  
 delete_command ::= `-` | `!`  
-copy_command ::= `+` | `$`  
-
-## Tag sequences
-
-A tag_part is a sequence of identifier characters that does not contain the characters `[`, `]`, nor `:`.
-
-A tag_value is a sequence of identifier characters wherein square brackets are matched:
-
-tag_value ::= { tag_part | `:` | `[` tag_value `]` tag_value }
-
-tag ::= _key_\_tag_part [ `[` tag_value `]` [ _trailer_\_tag_part ] ]  
-tag_sequence ::= _primary_\_tag { `:` {`:`} } _qualifying_\_tag } {`:`}
-
-Trailing `:` at the end of a tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManagerTests/Tags/TagListParserTest.cs#L167-L169).
-
-Extraneous `:` within a tag_sequence are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManagerTests/Tags/TagListParserTest.cs#L235-L237).
-
-If present, the tag_value of the _primary_\_tag of a tag_sequence is the _name specifier_ of that tag_sequence.
-
-A _qualifying_\_tag whose _key_\_tag_part matches any of the following is _defined_:
-
-**needs**, **has**, **first**, **before**, **for**, **after**, **last**, **final**
-
-Any other _qualifying_\_tag  is *unrecognized*. Unrecogized _qualifying_\_tags are ignored; [a warning is emitted](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L232).
-
-A defined tag is referred to by its _key_\_tag_part.
-
-> **Example:** in the tag_sequence `principia_initial_state:NEEDS[RealSolarSystem]`, the _qualifying_\_tag `NEEDS[RealSolarSystem]` is a **needs** tag.
-
-The following tags are _pass specifiers_: **first**, **before**, **for**, **after**, **last**, **final**.
-
-The following tags are _parameterless_: **first**, **final**.  All other defined tags are _parameterized_.
-
-A tag_value on a parameterless tag is ignored. A warning is emitted: [**first**](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L100), [**final**](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Patches/ProtoPatchBuilder.cs#L213).
-
-A tag sequence is valid if any parameterized tag has a nonempty tag_value.
+copy_command ::= `+` | `$` 
