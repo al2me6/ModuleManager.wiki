@@ -20,9 +20,9 @@ Words in bold in the syntax are matched using the case-insensitive comparison of
 
 # Game database
 
-The game database is a tree whose nodes are _directories_ and whose leaves are _files_.
+The game database is a set of UrlFiles.
 
-A file consists of a sequence of ConfigNodes.
+An UrlFile consists of a path and a sequence of ConfigNodes.
 
 A _ConfigNode_ consists of an identifying sequence of characters, a sequence of ConfigNode value, and a sequence of ConfigNodes.
 
@@ -82,9 +82,9 @@ end_of_line ::= [comment] line_terminator
 
 Comments have no effect on the meaning of a configuration file.
 
-In the absence of ModuleManager, directories and files of the game database mirror the physical directories and configuration_files.
+In the absence of ModuleManager, The UrlFiles of the game database are constructed directly from the configuration_files; their paths are those of the physical files.
 
-The sequence of ConfigNodes of a file is constructed from the top-level nodes in the configuration_file in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding top-level node.
+The sequence of ConfigNodes of an UrlFile is constructed from the top-level nodes in the configuration_file in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding top-level node.
 
 The sequence of ConfigNodes of a ConfigNode is constructed from the sequence of nodes in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding node.
 
