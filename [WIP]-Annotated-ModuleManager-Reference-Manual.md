@@ -26,17 +26,19 @@ The game database is a set of UrlFiles.
 
 An _UrlFile_ consists of a path and a sequence of ConfigNodes.
 
-A _ConfigNode_ consists of an identifying sequence of characters, a sequence of ConfigNode value, and a sequence of ConfigNodes.
+A _ConfigNode_ consists of an identifying sequence of characters, an optional tagging sequence of characters, a sequence of ConfigNode values, and a sequence of ConfigNodes.
+
+> **Note:** in the `ConfigNode` class, the identifying sequence of characters is called `name`, and the tagging sequence of characters is called `id`. However, the name `name` leads to confusion as a ConfigNode value which associates `name` to some sequence of characters is specially treated by both KSP and ModuleManager.
 
 A _ConfigNode value_ is an association of a sequence of characters to another.
 
-# ConfigNode
+# Configuration files
 
-The game database is constructed from the texts of one or more configuration_files.
+The game database is constructed from one or more configuration_files.
 
-The text of a configuration_file is a sequence of separate lexical elements. Each lexical element is formed from a sequence of characters, and is either a line_terminator, a delimiter, an identifier, a string, or a comment.
+The text of a configuration_file is a sequence of separate lexical elements. Each lexical element is formed from a sequence of characters, and is either a line_terminator, a delimiter, a _node_separator_, an identifier, a string, or a comment.
 
-A space is a character in [`[[:White_Space:]-[\r\n]]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%5B%3AWhite_Space%3A%5D-%5B%5Cr%5Cn%5D%5D&g=&i=).
+A _space_ is a character in [`[[:White_Space:]-[\r\n]]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%5B%3AWhite_Space%3A%5D-%5B%5Cr%5Cn%5D%5D&g=&i=). ` ` [ read: “space”, without an article ] is the character [U+0020 SPACE](https://util.unicode.org/UnicodeJsps/character.jsp?a=+&B1=Show).
 
 One or more spaces are allowed between any two adjacent lexical elements, or before the first of a configuration file.
 
@@ -44,7 +46,11 @@ A _line_terminator_ is either a LINE FEED, a CARRIAGE RETURN, the sequence (CARR
 
 A _delimiter_ is any of the following characters: `{` `}` `=`.
 
-An _identifier_ is a nonempty sequence of characters neither starting nor ending with a space which contains none of `{`, `}`, `=`, `//`, nor a line_terminator.
+a _node_separator_ is any of the following characters: `(` ` ` `)`
+
+A _value_identifier_ is a nonempty sequence of characters neither starting nor ending with a space which contains none of `{`, `}`, `=`, `//`, nor a line_terminator.
+
+A _node_identifier_ is a nonempty sequence of characters neither starting nor ending with a space which contains none of `{`, `}`, `=`, `//`, ` `, `(`, `)`, nor a line_terminator.
 
 A _string_ is a sequence of characters neither starting nor ending with a space which contains none of `{`, `}`, `//`, nor a line_terminator.
 
@@ -56,9 +62,10 @@ A _comment_ is a sequence of characters starting with `//` and extending to the 
 
 configuration_file ::= { _top_level_\_node | end_of_line }  
 configuration ::= { node | value | end_of_line }  
-node ::= [_node_\_identifier] { end_of_line } `{` configuration `}`  
-value ::= [_value_\_identifier] `=` string  
-end_of_line ::= [comment] line_terminator  
+node_identity ::= { node_separator } _node_\_identifier [ node_separator { node_separator } _id_\_node_identifier { node_separator } ]  
+node ::= [ node_identity ] { end_of_line } `{` configuration `}`  
+value ::= [ value_identifier ] `=` string  
+end_of_line ::= [ comment ] line_terminator  
 
 
 > **To be honest:** A configuration_file can also contain unpaired right curly brackets and top-level values. A configuration or configuration_file can also contain *dangling identifiers*,  that is, identifiers that are neither part of a node nor a value.
@@ -70,11 +77,11 @@ end_of_line ::= [comment] line_terminator
 > These anomalies can be incorporated into the grammar as follows:
 > 
 > end_of_line_sequence ::= end_of_line { end_of_line }  
-> dangling_identifier_sequence ::= _dangling_\_identifier end_of_line_sequence { _dangling_\_identifier end_of_line_sequence }  
+> dangling_identifier_sequence ::= _dangling_\_value_identifier end_of_line_sequence { _dangling_\_value_identifier end_of_line_sequence }  
 > configuration_file ::= { _top_level_\_node | end_of_line | _top_level_\_value | _dangling_\_`}` } [ dangling_identifier_sequence | incomplete_node ]  
 > configuration ::= { node | value | end_of_line }  [ dangling_identifier_sequence ]  
-> node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` configuration `}`  
-> incomplete_node ::= [ [ dangling_identifier_sequence ] _node_\_identifier] { end_of_line } `{` incomplete_configuration  
+> node_identity ::= [ dangling_identifier_sequence ] { node_separator } _node_\_identifier [ node_separator { node_separator } _id_\_node_identifier [ node_separator { node_separator } _dangling_\_value_identifier ] ]  
+> incomplete_node ::= [ node_identity ] { end_of_line } `{` incomplete_configuration  
 > incomplete_configuration ::= { node | value | end_of_line } [ dangling_identifier_sequence | incomplete_node ]  
 > value ::= [ [ dangling_identifier_sequence ] _value_\_identifier] `=` string  
 
@@ -88,11 +95,17 @@ Comments have no effect on the meaning of a configuration file.
 
 In the absence of ModuleManager, The UrlFiles of the game database are constructed directly from the configuration_files; their paths are those of the physical files.
 
-The sequence of ConfigNodes of an UrlFile is constructed from the top-level nodes in the configuration_file in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding top-level node.
+The sequence of ConfigNodes of an UrlFile is constructed from the top-level nodes in the configuration_file in the order in which they appear, each ConfigNode being identified by the node_identifier of the corresponding top-level node, and tagged with its _id_\_node_identifier if present.
 
-The sequence of ConfigNodes of a ConfigNode is constructed from the sequence of nodes in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode being identified by the _node_\_identifier of the corresponding node.
+The sequence of ConfigNodes of a ConfigNode is constructed from the sequence of nodes in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode being identified by the node_identifier of the corresponding node, and tagged with its _id_\_node_identifier if present.
 
 The sequence of ConfigNode values of a ConfigNode is constructed from the sequence of values in the configuration of the node from which ConfigNode is constructed, in the order in which they appear, each ConfigNode value being the association of its _value_\_identifier to its string.
+
+> **Note:** While the id_node_identifier is preserved when saving a node that has one, there is no known use for that feature.
+
+> **Note:** ModuleManager discards ids.
+
+> **Discussion:** ModuleManager discards ids because [it reimplements ConfigNode copy](https://github.com/sarbian/ModuleManager/blob/838677db5f2d2c17c1ce653489a3caa974110009/ModuleManager/Extensions/ConfigNodeExtensions.cs#L17-L29) and does not copy the ids.
 
 > **Note:** While the ordering of nodes and the ordering of values has an effect on the game database, the ordering of nodes and values with respect to each has no effect on the game database.
 
