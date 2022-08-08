@@ -215,7 +215,7 @@ external_mutation ::= `*` value_path `=` string | `*` value_path numeric_operato
 
 > **To be honest:** Any value_instruction may contain a list indexing clause, which is ignored except in a value_edition or value_copy.  Any value_instruction other than an external_mutation, value_edition, or value_copy may use an operator other than `=`, which is treated as if it were `=`.
 
-> **Discussion:** Versions of ModuleManager prior to ModuleManager 3.0.7 — It’s dangerous to go alone, take these cats with you (2018-05-05) would treat a value_insertion, value_replacement, value_deletion, or value_creation with an operator other than `=` as ill-formed. A fix to the operator parsing code broke this behaviour.
+> **Discussion:** Versions of ModuleManager prior to ModuleManager 3.0.7 — It’s dangerous to go alone, take those cats with you (2018-05-05) would treat a value_insertion, value_replacement, value_deletion, or value_creation with an operator other than `=` as ill-formed. A fix to the operator parsing code broke this behaviour.
 
 A _restricted_wildcard_ is a sequence of characters matching the regular expression `[\w\&\-\.\?\*\#+/^!\(\) ]+(,[^*\d][\w\&\-\.\?\*\(\) ]*)*`.
 
