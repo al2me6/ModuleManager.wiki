@@ -1,4 +1,4 @@
-This is the Annotated ModuleManager Reference Manual for ModuleManager 4.2.2 — The Heatwave Edition.
+This is the Annotated ModuleManager Reference Manual for ModuleManager 4.2.2 — The Heatwave Edition (2022-06-18).
 
 All references to _The Unicode Standard_ are to version TODO(egg): figure out which version KSP uses.
 
@@ -24,7 +24,7 @@ Words in bold in the syntax are matched using the case-insensitive comparison of
 
 The game database is a set of UrlFiles.
 
-An UrlFile consists of a path and a sequence of ConfigNodes.
+An _UrlFile_ consists of a path and a sequence of ConfigNodes.
 
 A _ConfigNode_ consists of an identifying sequence of characters, a sequence of ConfigNode value, and a sequence of ConfigNodes.
 
@@ -83,6 +83,8 @@ end_of_line ::= [comment] line_terminator
 ## Semantics
 
 Comments have no effect on the meaning of a configuration file.
+
+### Stock game database
 
 In the absence of ModuleManager, The UrlFiles of the game database are constructed directly from the configuration_files; their paths are those of the physical files.
 
@@ -191,25 +193,33 @@ A _copy patch_ is a patch whose command is a copy_command.
 
 ## Instructions
 
-value_instruction ::= insert_instruction | replace_instruction | edit_instruction | copy_instruction | delete_instruction | rename_instruction | create_instruction | special_instruction
+The values and nodes in the configuration of an edit patch, copy patch, or node instruction are _value_instruction_s and _node_instruction_s respectively.
 
-insert_instruction  ::= restricted_wildcard [`,` index ]
+value_instruction ::= value_insertion | value_replacement | value_edition | value_copy | value_deletion | value_creation | renaming | external_mutation
 
-replace_instruction ::= `%` restricted_identifier
+value_insertion  ::= _literal_\_restricted_wildcard [`,` index ] `=` right_hand_side
 
-edit_instruction ::= `@` restricted_wildcard [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+value_replacement ::= `%` restricted_identifier `=` right_hand_side
 
-copy_instruction ::= copy_command restricted_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] [ operator ]
+value_edition ::= `@` restricted_wildcard [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] operator right_hand_side
 
-delete_instruction ::= delete_command restricted_wildcard  [`,` index ] 
+value_copy ::= copy_command restricted_wildcard  [`,` index ] [ `[` list_index [ `,` separator ]  `]` ] operator right_hand_side
 
-rename_instruction ::= `|` restricted_wildcard
+value_deletion ::= delete_command restricted_wildcard  [`,` index ] `=` _ignored_\_string
 
-A restricted_wildcard is defined by the regular expression `[\w\&\-\.\?\*\#+/^!\(\) ]+(,[^*\d][\w\&\-\.\?\*\(\) ]*)*`.
+value_creation ::= `&` restricted_identifier `=` right_hand_side
 
-A restricted_identifier is a restricted_wildcard which does not contain the characters `*` or `?`.
+renaming ::= `|` _ignored_\_restricted_wildcard `=` string
 
-special_instruction ::= `*` 
+external_mutation ::= `*` value_path `=` string | `*` value_path numeric_operator decimal_literal
+
+> **To be honest:** Any value_instruction may contain a list indexing clause, which is ignored except in a value_edition or value_copy.  Any value_instruction other than an external_mutation, value_edition, or value_copy may use an operator other than `=`, which is treated as if it were `=`.
+
+> **Discussion:** Versions of ModuleManager prior to ModuleManager 3.0.7 — It’s dangerous to go alone, take these cats with you (2018-05-05) would treat a value_insertion, value_replacement, value_deletion, or value_creation with an operator other than `=` as ill-formed. A fix to the operator parsing code broke this behaviour.
+
+A _restricted_wildcard_ is a sequence of characters matching the regular expression `[\w\&\-\.\?\*\#+/^!\(\) ]+(,[^*\d][\w\&\-\.\?\*\(\) ]*)*`.
+
+A _restricted_identifier_ is a restricted_wildcard which does not contain the characters `*` or `?`.
 
 node_instruction ::= 
 
