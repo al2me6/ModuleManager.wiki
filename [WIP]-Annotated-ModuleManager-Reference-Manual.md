@@ -193,7 +193,7 @@ A _copy patch_ is a patch whose command is a copy_command.
 
 ## Instructions
 
-The values and nodes in the configuration of an edit patch, copy patch, or node instruction are _value_instruction_s and _node_instruction_s respectively.
+The values and nodes in the configuration of an edit patch, copy patch, or node instruction are _value_instruction_&zwj;s and _node_instruction_&zwj;s respectively.
 
 value_instruction ::= value_insertion | value_replacement | value_edition | value_copy | value_deletion | value_creation | renaming | external_mutation
 
