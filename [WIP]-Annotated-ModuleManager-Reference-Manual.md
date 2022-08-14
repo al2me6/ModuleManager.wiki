@@ -38,6 +38,8 @@ The game database is constructed from one or more configuration_files.
 
 The text of a configuration_file is a sequence of separate lexical elements. Each lexical element is formed from a sequence of characters, and is either a line_terminator, a delimiter, a node_separator, an identifier, a string, or a comment.
 
+> TODO(egg): This is wrong; `node_separator`s aren’t lexical elements, because you can’t insert arbitrary spaces between them and a subsequent node_separator (and the `id`). Rewrite this section to take this madness into account.
+
 A _space_ is a character in [`[[:White_Space:]-[\r\n]]`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%5B%3AWhite_Space%3A%5D-%5B%5Cr%5Cn%5D%5D&g=&i=). ` ` is the character [U+0020 SPACE](https://util.unicode.org/UnicodeJsps/character.jsp?a=+&B1=Show).
 
 One or more spaces are allowed between any two adjacent lexical elements, or before the first of a configuration file.
